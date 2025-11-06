@@ -92,11 +92,31 @@ func Attach(pt ParseType, objName, x string) (string, error) {
 	return "", errors.New("data passed to ObjectTypeName is not a ParseType")
 }
 
+func FuncSignature(hclType, logicalType string) (string, error) {
+	switch hclType {
+	case "Block":
+		return fmt.Sprintf("decode%sBlock(block *hcl.Block)", logicalType), nil
+	case "Body":
+		return fmt.Sprintf("load%s(body hcl.Body)", logicalType), nil
+	}
+	return "", errors.New("hcl type passed to ContentExpr is not Block or Body")
+}
+
+func ContentExpr(hclType, schemaName string) (string, error) {
+	switch hclType {
+	case "Block":
+		return fmt.Sprintf("block.Body.Content(%s)", schemaName), nil
+	case "Body":
+		return fmt.Sprintf("body.Content(%s)", schemaName), nil
+	}
+	return "", errors.New("hcl type passed to ContentExpr is not Block or Body")
+}
+
 func main() {
 	ms := &MetaSchema{
 		SchemaName: "boxSchema",
 		FuncName:   "Box",
-		HclType:    "Block",
+		HclType:    "Body",
 		IRType:     "Box",
 		Blocks: []Block{
 			{
@@ -141,6 +161,8 @@ import "github.com/hashicorp/hcl/v2"
 		"ObjectTypeName": ObjectTypeName,
 		"Attach":         Attach,
 		"IsExpr":         IsExpr,
+		"FuncSignature":  FuncSignature,
+		"ContentExpr":    ContentExpr,
 	}
 
 	tpl := template.Must(template.New("decode.tmpl").Funcs(funcMap).ParseFiles("decode.tmpl"))

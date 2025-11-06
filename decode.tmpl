@@ -16,12 +16,17 @@ var {{.SchemaName}} = &hcl.BodySchema{
 		},
 		{{- end}}
 	},
+	Attributes: []hcl.AttributeSchema{
+		{{- range .Attributes}}
+		{Name: "{{.Name}}"},
+		{{- end}}
+	},
 }
 
-func decode{{.IRType}}{{.HclType}}(block *hcl.Block) (*{{.IRType}}, hcl.Diagnostics) {
+func {{FuncSignature .HclType .IRType}} (*{{.IRType}}, hcl.Diagnostics) {
 	var diags hcl.Diagnostics
 
-	content, moreDiags := block.Body.Content({{.SchemaName}})
+	content, moreDiags := {{ContentExpr .HclType .SchemaName}}
 	diags = append(diags, moreDiags...)
 
 	out := &{{.IRType}}{
