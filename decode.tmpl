@@ -4,6 +4,7 @@ type {{.ReturnType}} struct {
 	{{.ObjectName}} {{.ObjectType}}
 {{- end}}
 }
+// {{heya .}}
 
 var {{.SchemaName}} = &hcl.BodySchema{
 	Blocks: []hcl.BlockHeaderSchema{
