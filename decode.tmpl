@@ -1,7 +1,7 @@
 
-type {{.ReturnType}} struct {
+type {{.IRType}} struct {
 {{- range .Blocks}}
-	{{.ObjectName}} {{.ObjectType}}
+	{{.ObjectName}} {{ObjectTypeName .ObjectType}}
 {{- end}}
 }
 // {{heya .}}
@@ -16,13 +16,13 @@ var {{.SchemaName}} = &hcl.BodySchema{
 	},
 }
 
-func decode{{.FuncName}}{{.HclType}}(block *hcl.Block) (*{{.ReturnType}}, hcl.Diagnostics) {
+func decode{{.IRType}}{{.HclType}}(block *hcl.Block) (*{{.IRType}}, hcl.Diagnostics) {
 	var diags hcl.Diagnostics
 
 	content, moreDiags := block.Body.Content({{.SchemaName}})
 	diags = append(diags, moreDiags...)
 
-	out := &{{.ReturnType}}{
+	out := &{{.IRType}}{
 	{{- /*TODO add field initializers here, where it makes sense. Probably add a bool to the block/attribute, and initialize by its appropriate type*/}}
 	}
 {{- /*TODO condition the following on nonzero len(blocks). No need to go through blocks if blocks aren't expected, y'know?*/}}
@@ -34,7 +34,7 @@ func decode{{.FuncName}}{{.HclType}}(block *hcl.Block) (*{{.ReturnType}}, hcl.Di
 			{{.X}}, {{.X}}Diags := {{.FunctionName}}(block)
 			diags = append(diags, {{.X}}Diags...)
 			if !{{.X}}Diags.HasErrors() {
-				out.{{.ObjectName}} = {{.X}}
+				{{Attach .ObjectType .ObjectName .X}}
 			}
 {{- end}}
 		}

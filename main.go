@@ -2,6 +2,8 @@ package main
 
 import (
 	"bytes"
+	"errors"
+	"fmt"
 	"html/template"
 	"os"
 )
@@ -10,21 +12,16 @@ type MetaSchema struct {
 	SchemaName string
 	FuncName   string
 	HclType    string
-	ReturnType string
+	IRType     string
 	Blocks     []Block
 	Attributes []Attribute
-	secret     string
-}
-
-func Secret(m MetaSchema) string {
-	return m.secret
 }
 
 type Block struct {
 	Name         string
 	FunctionName string
 	ObjectName   string
-	ObjectType   string
+	ObjectType   ParseType
 	X            string
 }
 
@@ -38,28 +35,64 @@ type Attribute struct {
 	X            string
 }
 
+type ParseType interface {
+	parseTypeSigil()
+}
+
+// ParseObj is a ParseType
+type ParseObj struct {
+	ObjName string
+}
+
+func (po ParseObj) parseTypeSigil() {}
+
+// ParseSlice is a ParseType
+type ParseSlice struct {
+	SliceTypeName string
+}
+
+func (ps ParseSlice) parseTypeSigil() {}
+
+func ObjectTypeName(pt ParseType) (string, error) {
+	switch typ := pt.(type) {
+	case ParseSlice:
+		return "[]*" + typ.SliceTypeName, nil
+	case ParseObj:
+		return "*" + typ.ObjName, nil
+	}
+	return "", errors.New("data passed to ObjectTypeName is not a ParseType")
+}
+
+func Attach(pt ParseType, objName, x string) (string, error) {
+	switch pt.(type) {
+	case ParseSlice:
+		return fmt.Sprintf("out.%s = append(out.%s, %s)", objName, objName, x), nil
+	case ParseObj:
+		return fmt.Sprintf("out.%s = %s", objName, x), nil
+	}
+	return "", errors.New("data passed to ObjectTypeName is not a ParseType")
+}
+
 func main() {
 	ms := &MetaSchema{
 		SchemaName: "boxSchema",
 		FuncName:   "Box",
 		HclType:    "Block",
-		ReturnType: "Box",
-		secret:     "sup",
+		IRType:     "Box",
 		Blocks: []Block{
 			{
 				Name:         "crayon",
 				FunctionName: "decodeCrayonBlock",
 				ObjectName:   "Crayons",
-				ObjectType:   "[]*Crayon",
+				ObjectType:   ParseSlice{"Crayon"},
 				X:            "cs",
 			},
 		},
 	}
 	cs := &MetaSchema{
 		SchemaName: "crayonSchema",
-		FuncName:   "Crayon",
 		HclType:    "Block",
-		ReturnType: "Crayon",
+		IRType:     "Crayon",
 		Attributes: []Attribute{
 			{
 				Name:         "crayon",
@@ -79,7 +112,8 @@ import "github.com/hashicorp/hcl/v2"
 `))
 
 	funcMap := template.FuncMap{
-		"heya": Secret,
+		"ObjectTypeName": ObjectTypeName,
+		"Attach":         Attach,
 	}
 
 	tpl := template.Must(template.New("decode.tmpl").Funcs(funcMap).ParseFiles("decode.tmpl"))
