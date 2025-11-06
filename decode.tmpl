@@ -1,0 +1,43 @@
+
+type {{.ReturnType}} struct {
+{{- range .Blocks}}
+	{{.ObjectName}} {{.ObjectType}}
+{{- end}}
+}
+
+var {{.SchemaName}} = &hcl.BodySchema{
+	Blocks: []hcl.BlockHeaderSchema{
+		{{- range .Blocks}}
+		{
+			Type: "{{.Name}}",
+		},
+		{{- end}}
+	},
+}
+
+func decode{{.FuncName}}{{.HclType}}(block *hcl.Block) (*{{.ReturnType}}, hcl.Diagnostics) {
+	var diags hcl.Diagnostics
+
+	content, moreDiags := block.Body.Content({{.SchemaName}})
+	diags = append(diags, moreDiags...)
+
+	out := &{{.ReturnType}}{
+	{{- /*TODO add field initializers here, where it makes sense. Probably add a bool to the block/attribute, and initialize by its appropriate type*/}}
+	}
+{{- /*TODO condition the following on nonzero len(blocks). No need to go through blocks if blocks aren't expected, y'know?*/}}
+
+	for _, block := range content.Blocks {
+		switch block.Type {
+{{- range .Blocks}}
+		case "{{.Name}}":
+			{{.X}}, {{.X}}Diags := {{.FunctionName}}(block)
+			diags = append(diags, {{.X}}Diags...)
+			if !{{.X}}Diags.HasErrors() {
+				out.{{.ObjectName}} = {{.X}}
+			}
+{{- end}}
+		}
+	}
+
+	return out, diags
+}
