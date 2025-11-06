@@ -3,8 +3,10 @@ type {{.IRType}} struct {
 {{- range .Blocks}}
 	{{.ObjectName}} {{ObjectTypeName .ObjectType}}
 {{- end}}
+{{- range .Attributes}}
+	{{.ObjectName}} {{ObjectTypeName .ObjectType}}
+{{- end}}
 }
-// {{heya .}}
 
 var {{.SchemaName}} = &hcl.BodySchema{
 	Blocks: []hcl.BlockHeaderSchema{
@@ -25,6 +27,18 @@ func decode{{.IRType}}{{.HclType}}(block *hcl.Block) (*{{.IRType}}, hcl.Diagnost
 	out := &{{.IRType}}{
 	{{- /*TODO add field initializers here, where it makes sense. Probably add a bool to the block/attribute, and initialize by its appropriate type*/}}
 	}
+{{range .Attributes}}
+	if attr, exists := content.Attributes["{{.Name}}"]; exists {
+	{{- if (IsExpr .ObjectType) }}
+		{{Attach .ObjectType .ObjectName "attr.Expr"}}
+	{{- else }}
+		{{.X}}, {{.X}}Diags := {{.FunctionName}}(attr)
+		diags = append(diags, {{.X}}Diags...)
+		{{Attach .ObjectType .ObjectName .X}}
+	{{- end }}
+	}
+{{- end}}
+
 {{- /*TODO condition the following on nonzero len(blocks). No need to go through blocks if blocks aren't expected, y'know?*/}}
 
 	for _, block := range content.Blocks {
