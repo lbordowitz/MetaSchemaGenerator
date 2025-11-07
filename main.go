@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"fmt"
 	"generator/metaschema"
 	"html/template"
 	"os"
@@ -46,6 +47,16 @@ func main() {
 		},
 	}
 
+	b, err := GenerateSchema(msmap)
+	if err != nil {
+		fmt.Printf("encountered error: %v", err)
+		return
+	}
+
+	os.WriteFile("out/gen.go", b, os.ModePerm)
+}
+
+func GenerateSchema(msmap map[string]*metaschema.MetaSchema) ([]byte, error) {
 	outBytes := new(bytes.Buffer)
 
 	funcMap := template.FuncMap{
@@ -57,8 +68,7 @@ func main() {
 	}
 
 	tpl := template.Must(template.New("decode.tmpl").Funcs(funcMap).ParseFiles("decode.tmpl"))
-	tpl.Execute(outBytes, msmap)
+	err := tpl.Execute(outBytes, msmap)
 
-	os.WriteFile("out/gen.go", outBytes.Bytes(), os.ModePerm)
-
+	return outBytes.Bytes(), err
 }
