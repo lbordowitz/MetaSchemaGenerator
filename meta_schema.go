@@ -6,10 +6,19 @@ import (
 )
 
 type MetaSchema struct {
+	// SchemaName is the name of the schema variable. TODO we could, and should, probably derive this from IRType
 	SchemaName string
-	HclType    string
-	IRType     string
-	Blocks     []Field
+
+	// HclType is the sort of HCL object type this should parse from. Currently accepted values are Body and Block. TODO maybe an enum?
+	HclType string
+
+	// IRType is the intermediate value representation of this type. TODO we should probably replace this with a map or something, so we can look stuff up, then the IR type is the key of that map instead.
+	IRType string
+
+	// Blocks describes the block fields of this HCL body
+	Blocks []Field
+
+	// Attributes describes the attribute fields of this HCL body
 	Attributes []Field
 }
 
