@@ -6,10 +6,12 @@ import (
 )
 
 type MetaSchema struct {
-	// SchemaName is the name of the schema variable. TODO we could, and should, probably derive this from IRType
+	// SchemaName is the name of the schema variable.
+	// TODO we could, and should, probably derive this from IRType
 	SchemaName string
 
-	// HclType is the sort of HCL object type this should parse from. Currently accepted values are Body and Block. TODO maybe an enum?
+	// HclType is the sort of HCL object type this should parse from. Currently accepted values are Body and Block.
+	// TODO maybe an enum?
 	HclType string
 
 	// Blocks describes the block fields of this HCL body
@@ -23,7 +25,9 @@ type Field struct {
 	// Name is the identifier name of this field. This is how it will be used in the hcl syntax.
 	Name string
 
-	// FunctionName is the name of the function that parses the HCL of this block or field. TODO this should be a proper object to handle a Override or Lookup situtations
+	// FunctionName is the name of the function that parses the HCL of this block or field.
+	// Note: this is unused if the field is an attribute with an ObjectType of ParseExpr
+	// TODO this should be a proper object to handle a Override or Lookup situtations
 	FunctionName string
 
 	// ObjectName is the name of this field within the IRType
@@ -32,7 +36,8 @@ type Field struct {
 	// ObjectType is the type of this sub-block. It should be output of the function
 	ObjectType ParseType
 
-	// X is the temporary name of this object while it's being parsed. TODO I'd rather like to get rid of this one, perhaps by literally calling it x.
+	// X is the temporary name of this object while it's being parsed.
+	// TODO I'd rather like to get rid of this one, perhaps by literally calling it x.
 	X string
 }
 
