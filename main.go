@@ -1,10 +1,8 @@
 package main
 
 import (
-	"bytes"
 	"fmt"
 	"generator/metaschema"
-	"html/template"
 	"os"
 )
 
@@ -47,28 +45,11 @@ func main() {
 		},
 	}
 
-	b, err := GenerateSchema(msmap)
+	b, err := metaschema.GenerateSchema(msmap)
 	if err != nil {
 		fmt.Printf("encountered error: %v", err)
 		return
 	}
 
 	os.WriteFile("out/gen.go", b, os.ModePerm)
-}
-
-func GenerateSchema(msmap map[string]*metaschema.MetaSchema) ([]byte, error) {
-	outBytes := new(bytes.Buffer)
-
-	funcMap := template.FuncMap{
-		"ObjectTypeName": metaschema.ObjectTypeName,
-		"Attach":         metaschema.Attach,
-		"IsExpr":         metaschema.IsExpr,
-		"FuncSignature":  metaschema.FuncSignature,
-		"ContentExpr":    metaschema.ContentExpr,
-	}
-
-	tpl := template.Must(template.New("decode.tmpl").Funcs(funcMap).ParseFiles("decode.tmpl"))
-	err := tpl.Execute(outBytes, msmap)
-
-	return outBytes.Bytes(), err
 }
