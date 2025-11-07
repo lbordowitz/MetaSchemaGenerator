@@ -11,7 +11,7 @@ func main() {
 		SchemaName: "boxSchema",
 		HclType:    "Body",
 		IRType:     "Box",
-		Blocks: []Block{
+		Blocks: []Field{
 			{
 				Name:         "crayon",
 				FunctionName: "decodeCrayonBlock",
@@ -25,7 +25,7 @@ func main() {
 		SchemaName: "crayonSchema",
 		HclType:    "Block",
 		IRType:     "Crayon",
-		Attributes: []Attribute{
+		Attributes: []Field{
 			{
 				Name:         "color",
 				FunctionName: "Color",

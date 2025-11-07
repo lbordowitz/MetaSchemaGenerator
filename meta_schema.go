@@ -9,24 +9,25 @@ type MetaSchema struct {
 	SchemaName string
 	HclType    string
 	IRType     string
-	Blocks     []Block
-	Attributes []Attribute
+	Blocks     []Field
+	Attributes []Field
 }
 
-type Block struct {
-	Name         string
-	FunctionName string
-	ObjectName   string
-	ObjectType   ParseType
-	X            string
-}
+type Field struct {
+	// Name is the identifier name of this field. This is how it will be used in the hcl syntax.
+	Name string
 
-type Attribute struct {
-	Name         string
+	// FunctionName is the name of the function that parses the HCL of this block or field. TODO this should be a proper object to handle a Override or Lookup situtations
 	FunctionName string
-	ObjectName   string
-	ObjectType   ParseType
-	X            string
+
+	// ObjectName is the name of this field within the IRType
+	ObjectName string
+
+	// ObjectType is the type of this sub-block. It should be output of the function
+	ObjectType ParseType
+
+	// X is the temporary name of this object while it's being parsed. TODO I'd rather like to get rid of this one, perhaps by literally calling it x.
+	X string
 }
 
 func FuncSignature(hclType, logicalType string) (string, error) {
