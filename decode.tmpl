@@ -44,8 +44,7 @@ func {{FuncSignature .HclType .IRType}} (*{{.IRType}}, hcl.Diagnostics) {
 	}
 {{- end}}
 
-{{- /*TODO condition the following on nonzero len(blocks). No need to go through blocks if blocks aren't expected, y'know?*/}}
-
+{{if (ne (len .Blocks) 0)}}
 	for _, block := range content.Blocks {
 		switch block.Type {
 {{- range .Blocks}}
@@ -58,6 +57,6 @@ func {{FuncSignature .HclType .IRType}} (*{{.IRType}}, hcl.Diagnostics) {
 {{- end}}
 		}
 	}
-
+{{end}}
 	return out, diags
 }
