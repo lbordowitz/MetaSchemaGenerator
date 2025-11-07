@@ -12,9 +12,6 @@ type MetaSchema struct {
 	// HclType is the sort of HCL object type this should parse from. Currently accepted values are Body and Block. TODO maybe an enum?
 	HclType string
 
-	// IRType is the intermediate value representation of this type. TODO we should probably replace this with a map or something, so we can look stuff up, then the IR type is the key of that map instead.
-	IRType string
-
 	// Blocks describes the block fields of this HCL body
 	Blocks []Field
 
@@ -39,14 +36,27 @@ type Field struct {
 	X string
 }
 
-func FuncSignature(hclType, logicalType string) (string, error) {
+func FuncName(hclType, logicalType string) (string, error) {
 	switch hclType {
 	case "Block":
-		return fmt.Sprintf("decode%sBlock(block *hcl.Block)", logicalType), nil
+		return fmt.Sprintf("decode%sBlock", logicalType), nil
 	case "Body":
-		return fmt.Sprintf("load%s(body hcl.Body)", logicalType), nil
+		return fmt.Sprintf("load%s", logicalType), nil
 	}
-	return "", errors.New("hcl type passed to ContentExpr is not Block or Body")
+	return "", errors.New("hcl type passed to FuncName is not Block or Body")
+}
+
+func FuncSignature(hclType, logicalType string) (string, error) {
+	// We ignore error here in favor of failing later, so that the function name is appropriately provided.
+	name, _ := FuncName(hclType, logicalType)
+
+	switch hclType {
+	case "Block":
+		return fmt.Sprintf("%s(block *hcl.Block)", name), nil
+	case "Body":
+		return fmt.Sprintf("%s(body hcl.Body)", name), nil
+	}
+	return "", errors.New("hcl type passed to FuncSignature is not Block or Body")
 }
 
 func ContentExpr(hclType, schemaName string) (string, error) {

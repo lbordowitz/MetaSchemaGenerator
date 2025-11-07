@@ -7,48 +7,43 @@ import (
 )
 
 func main() {
-	ms := &MetaSchema{
-		SchemaName: "boxSchema",
-		HclType:    "Body",
-		IRType:     "Box",
-		Blocks: []Field{
-			{
-				Name:         "crayon",
-				FunctionName: "decodeCrayonBlock",
-				ObjectName:   "Crayons",
-				ObjectType:   ParseSlice{"Crayon"},
-				X:            "cs",
+	msmap := map[string]*MetaSchema{
+		"Box": {
+			SchemaName: "boxSchema",
+			HclType:    "Body",
+			Blocks: []Field{
+				{
+					Name:         "crayon",
+					FunctionName: "decodeCrayonBlock",
+					ObjectName:   "Crayons",
+					ObjectType:   ParseSlice{"Crayon"},
+					X:            "cs",
+				},
 			},
 		},
-	}
-	cs := &MetaSchema{
-		SchemaName: "crayonSchema",
-		HclType:    "Block",
-		IRType:     "Crayon",
-		Attributes: []Field{
-			{
-				Name:         "color",
-				FunctionName: "Color",
-				ObjectName:   "Color",
-				ObjectType:   ParseExpr{},
-				X:            "c",
-			},
-			{
-				Name:         "amount",
-				FunctionName: "Amount",
-				ObjectName:   "Amount",
-				ObjectType:   ParseExpr{},
-				X:            "a",
+		"Crayon": {
+			SchemaName: "crayonSchema",
+			HclType:    "Block",
+			Attributes: []Field{
+				{
+					Name:         "color",
+					FunctionName: "Color",
+					ObjectName:   "Color",
+					ObjectType:   ParseExpr{},
+					X:            "c",
+				},
+				{
+					Name:         "amount",
+					FunctionName: "Amount",
+					ObjectName:   "Amount",
+					ObjectType:   ParseExpr{},
+					X:            "a",
+				},
 			},
 		},
 	}
 
 	outBytes := new(bytes.Buffer)
-
-	outBytes.Write([]byte(`package main
-
-import "github.com/hashicorp/hcl/v2"
-`))
 
 	funcMap := template.FuncMap{
 		"ObjectTypeName": ObjectTypeName,
@@ -59,8 +54,7 @@ import "github.com/hashicorp/hcl/v2"
 	}
 
 	tpl := template.Must(template.New("decode.tmpl").Funcs(funcMap).ParseFiles("decode.tmpl"))
-	tpl.Execute(outBytes, ms)
-	tpl.Execute(outBytes, cs)
+	tpl.Execute(outBytes, msmap)
 
 	os.WriteFile("out/gen.go", outBytes.Bytes(), os.ModePerm)
 

@@ -1,38 +1,41 @@
+package main
 
-type {{.IRType}} struct {
-{{- range .Blocks}}
+import "github.com/hashicorp/hcl/v2"
+{{range $IRType, $s := .}}
+type {{$IRType}} struct {
+{{- range $s.Blocks}}
 	{{.ObjectName}} {{ObjectTypeName .ObjectType}}
 {{- end}}
-{{- range .Attributes}}
+{{- range $s.Attributes}}
 	{{.ObjectName}} {{ObjectTypeName .ObjectType}}
 {{- end}}
 }
 
-var {{.SchemaName}} = &hcl.BodySchema{
+var {{$s.SchemaName}} = &hcl.BodySchema{
 	Blocks: []hcl.BlockHeaderSchema{
-		{{- range .Blocks}}
+		{{- range $s.Blocks}}
 		{
 			Type: "{{.Name}}",
 		},
 		{{- end}}
 	},
 	Attributes: []hcl.AttributeSchema{
-		{{- range .Attributes}}
+		{{- range $s.Attributes}}
 		{Name: "{{.Name}}"},
 		{{- end}}
 	},
 }
 
-func {{FuncSignature .HclType .IRType}} (*{{.IRType}}, hcl.Diagnostics) {
+func {{FuncSignature $s.HclType $IRType}} (*{{$IRType}}, hcl.Diagnostics) {
 	var diags hcl.Diagnostics
 
-	content, moreDiags := {{ContentExpr .HclType .SchemaName}}
+	content, moreDiags := {{ContentExpr $s.HclType $s.SchemaName}}
 	diags = append(diags, moreDiags...)
 
-	out := &{{.IRType}}{
+	out := &{{$IRType}}{
 	{{- /*TODO add field initializers here, where it makes sense. Probably add a bool to the block/attribute, and initialize by its appropriate type*/}}
 	}
-{{range .Attributes}}
+{{range $s.Attributes}}
 	if attr, exists := content.Attributes["{{.Name}}"]; exists {
 	{{- if (IsExpr .ObjectType) }}
 		{{Attach .ObjectType .ObjectName "attr.Expr"}}
@@ -44,10 +47,10 @@ func {{FuncSignature .HclType .IRType}} (*{{.IRType}}, hcl.Diagnostics) {
 	}
 {{- end}}
 
-{{if (ne (len .Blocks) 0)}}
+{{if (ne (len $s.Blocks) 0)}}
 	for _, block := range content.Blocks {
 		switch block.Type {
-{{- range .Blocks}}
+{{- range $s.Blocks}}
 		case "{{.Name}}":
 			{{.X}}, {{.X}}Diags := {{.FunctionName}}(block)
 			diags = append(diags, {{.X}}Diags...)
@@ -60,3 +63,4 @@ func {{FuncSignature .HclType .IRType}} (*{{.IRType}}, hcl.Diagnostics) {
 {{end}}
 	return out, diags
 }
+{{end}}
