@@ -7,6 +7,8 @@ import (
 )
 
 func main() {
+	// The MetaSchema map's keys are the intermediate representation logical types for the schema.
+	// They MUST be Title-cased in order to be usable outside of their package.
 	msmap := map[string]*MetaSchema{
 		"Box": {
 			SchemaName: "boxSchema",

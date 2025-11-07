@@ -7,7 +7,7 @@ import (
 
 type MetaSchema struct {
 	// SchemaName is the name of the schema variable.
-	// TODO we could, and should, probably derive this from IRType
+	// TODO we could, and should, probably derive this from MetaSchema map key
 	SchemaName string
 
 	// HclType is the sort of HCL object type this should parse from. Currently accepted values are Body and Block.
@@ -30,7 +30,7 @@ type Field struct {
 	// TODO this should be a proper object to handle a Override or Lookup situtations
 	FunctionName string
 
-	// ObjectName is the name of this field within the IRType
+	// ObjectName is the name of this field within its MetaSchema's logical type
 	ObjectName string
 
 	// ObjectType is the type of this sub-block. It should be output of the function
