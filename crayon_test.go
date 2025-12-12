@@ -1,46 +1,20 @@
+//go:generate go run ./testcmd/crayon_test_schema
 package main
 
 import (
-	"generator/metaschema"
+	"generator/crayon_test_out"
+	"os"
 	"testing"
+
+	"github.com/hashicorp/hcl/v2/hclparse"
 )
 
 func TestCrayon(t *testing.T) {
-	crayonSchemaMap := map[string]*metaschema.MetaSchema{
-		"Box": {
-			SchemaName: "boxSchema",
-			HclType:    "Body",
-			Blocks: []metaschema.Field{
-				{
-					Name:         "crayon",
-					FunctionName: "decodeCrayonBlock",
-					ObjectName:   "Crayons",
-					ObjectType:   metaschema.ParseSlice{SliceTypeName: "Crayon"},
-					X:            "cs",
-				},
-			},
-		},
-		"Crayon": {
-			SchemaName: "crayonSchema",
-			HclType:    "Block",
-			Attributes: []metaschema.Field{
-				{
-					Name:         "color",
-					FunctionName: "Color",
-					ObjectName:   "Color",
-					ObjectType:   metaschema.ParseExpr{},
-					X:            "c",
-				},
-				{
-					Name:         "amount",
-					FunctionName: "Amount",
-					ObjectName:   "Amount",
-					ObjectType:   metaschema.ParseExpr{},
-					X:            "a",
-				},
-			},
-		},
-	}
+	bytes, _ := os.ReadFile("crayon_test_data/whatever.hcl")
+	hf, _ := hclparse.NewParser().ParseHCL(bytes, "crayon_test_data/whatever.hcl")
+	box, _ := crayon_test_out.LoadBox(hf.Body)
 
-	metaschema.GenerateSchema(crayonSchemaMap)
+	if len(box.Crayons) != 2 {
+		t.Errorf("expected 2 crayons in the box")
+	}
 }

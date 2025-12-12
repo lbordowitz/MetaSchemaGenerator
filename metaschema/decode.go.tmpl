@@ -1,7 +1,8 @@
-package main
+// GENERATED FILE, DO NOT EDIT!
+package {{.PackageName}}
 
 import "github.com/hashicorp/hcl/v2"
-{{range $IRType, $s := .}}
+{{range $IRType, $s := .SchemaMap}}
 type {{$IRType}} struct {
 {{- range $s.Blocks}}
 	{{.ObjectName}} {{ObjectTypeName .ObjectType}}

@@ -6,10 +6,15 @@ import (
 	"text/template"
 )
 
-//go:embed decode.tmpl
+//go:embed decode.go.tmpl
 var decodeTemplate string
 
-func GenerateSchema(msmap map[string]*MetaSchema) ([]byte, error) {
+type FileGenInfo struct {
+	PackageName string
+	SchemaMap   map[string]*MetaSchema
+}
+
+func GenerateSchema(fgi FileGenInfo) ([]byte, error) {
 	outBytes := new(bytes.Buffer)
 
 	funcMap := template.FuncMap{
@@ -20,8 +25,8 @@ func GenerateSchema(msmap map[string]*MetaSchema) ([]byte, error) {
 		"ContentExpr":    ContentExpr,
 	}
 
-	tpl := template.Must(template.New("decode.tmpl").Funcs(funcMap).Parse(decodeTemplate))
-	err := tpl.Execute(outBytes, msmap)
+	tpl := template.Must(template.New("decode.go.tmpl").Funcs(funcMap).Parse(decodeTemplate))
+	err := tpl.Execute(outBytes, fgi)
 
 	return outBytes.Bytes(), err
 }

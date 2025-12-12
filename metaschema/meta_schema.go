@@ -46,7 +46,7 @@ func FuncName(hclType, logicalType string) (string, error) {
 	case "Block":
 		return fmt.Sprintf("decode%sBlock", logicalType), nil
 	case "Body":
-		return fmt.Sprintf("load%s", logicalType), nil
+		return fmt.Sprintf("Load%s", logicalType), nil
 	}
 	return "", errors.New("hcl type passed to FuncName is not Block or Body")
 }

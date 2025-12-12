@@ -2,7 +2,10 @@ module generator
 
 go 1.25.3
 
-require github.com/hashicorp/hcl/v2 v2.24.0
+require (
+	github.com/google/go-cmp v0.6.0
+	github.com/hashicorp/hcl/v2 v2.24.0
+)
 
 require (
 	github.com/agext/levenshtein v1.2.1 // indirect

@@ -45,7 +45,11 @@ func main() {
 		},
 	}
 
-	b, err := metaschema.GenerateSchema(msmap)
+	fgi := metaschema.FileGenInfo{
+		PackageName: "main",
+		SchemaMap:   msmap,
+	}
+	b, err := metaschema.GenerateSchema(fgi)
 	if err != nil {
 		fmt.Printf("encountered error: %v", err)
 		return
